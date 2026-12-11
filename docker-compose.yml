@@ -1,0 +1,25 @@
+name: gestionprojets
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: mysql-app
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: test_db
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-proot"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    image: hamza_2c-acc1_gestionprojets:latest
+    container_name: backend-app
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/test_db?createDatabaseIfNotExist=true
+    ports:
+      - "8081:8080"
